@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0b0f14">
+    <title>QistTrack — متتبع المصاريف والاشتراكات</title>
+    <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body class="dark">
+    <div class="app-shell">
+        <!-- الشريط العلوي -->
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-dot"></span>
+                <span>QistTrack</span>
+            </div>
+            <div class="month-pill" id="currentMonthLabel">--</div>
+        </header>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="content">
+            <!-- 1. الشاشة الرئيسية -->
+            <section id="viewHome" class="view active">
+                <div class="hero-card">
+                    <div class="hero-row">
+                        <div>
+                            <p class="muted" id="lblRemaining">الباقي من الميزانية</p>
+                            <h1 class="balance-num"><span id="remainingAmount">0</span> <small>MAD</small></h1>
+                        </div>
+                        <div class="daily-badge">
+                            <span class="muted" id="lblDaily">شحال بقالي اليوم</span>
+                            <strong id="dailyAllowance">0 MAD</strong>
+                        </div>
+                    </div>
+
+                    <div class="progress-wrap">
+                        <div class="progress-bar" id="budgetProgressBar" style="width: 0%;"></div>
+                    </div>
+                    <div class="progress-meta">
+                        <span id="spentSummary">مصروف: 0 MAD</span>
+                        <span id="budgetSummary">الميزانية: 0 MAD</span>
+                    </div>
+                </div>
+
+                <!-- أزرار الإضافة السريعة بنقرة وحدة -->
+                <div class="section-head">
+                    <h3 id="lblQuickAdd">إضافة سريعة</h3>
+                </div>
+                <div class="quick-grid">
+                    <button class="quick-btn" data-cat="transport" data-label="طوبيس / طرام">
+                        <span>🚌</span>
+                        <small>طوبيس/طرام</small>
+                    </button>
+                    <button class="quick-btn" data-cat="food" data-label="قهوة / ماكلة">
+                        <span>☕</span>
+                        <small>قهوة/ماكلة</small>
+                    </button>
+                    <button class="quick-btn" data-cat="internet" data-label="إنترنت / شحن">
+                        <span>📶</span>
+                        <small>إنترنت/شحن</small>
+                    </button>
+                    <button class="quick-btn" data-cat="subs" data-label="أدوات / اشتراك">
+                        <span>💳</span>
+                        <small>أدوات/اشتراك</small>
+                    </button>
+                </div>
+
+                <!-- آخر العمليات -->
+                <div class="section-head">
+                    <h3 id="lblRecent">آخر المصاريف</h3>
+                    <button class="link-btn" id="btnOpenAddExpense">+ مصروف جديد</button>
+                </div>
+                <div id="recentExpensesList" class="list-box">
+                    <p class="empty-msg">مازال ما سجلتي حتى مصروف هاد الشهر.</p>
+                </div>
+            </section>
+
+            <!-- 2. شاشة الاشتراكات (الرادار) -->
+            <section id="viewSubs" class="view">
+                <div class="hero-card compact">
+                    <p class="muted" id="lblSubsTotal">المجموع الشهري الثابت للاشتراكات</p>
+                    <h2 class="balance-num"><span id="subsMonthlyTotal">0</span> <small>MAD</small></h2>
+                </div>
+
+                <div class="section-head">
+                    <h3 id="lblSubsList">الاشتراكات ديالي</h3>
+                    <button class="link-btn" id="btnOpenAddSub">+ اشتراك</button>
+                </div>
+                <div id="subsList" class="list-box">
+                    <p class="empty-msg">مازال ما ضفتي حتى اشتراك.</p>
+                </div>
+            </section>
+
+            <!-- 3. شاشة الهدف (الجيب المخفي) -->
+            <section id="viewGoal" class="view">
+                <div class="hero-card">
+                    <p class="muted" id="lblGoalTitle">الهدف الحالي (الجيب المخفي)</p>
+                    <h2 id="goalNameDisplay" style="margin: 6px 0;">مازال ما حددتي هدف</h2>
+                    <div class="progress-wrap" style="margin: 14px 0 8px;">
+                        <div class="progress-bar goal-bar" id="goalProgressBar" style="width: 0%;"></div>
+                    </div>
+                    <div class="progress-meta">
+                        <span id="goalSavedLabel">جمعتي: 0 MAD</span>
+                        <span id="goalTargetLabel">الهدف: 0 MAD</span>
+                    </div>
+                    <p class="goal-hint" id="goalWeeklyHint">حدد هدف باش نحسبو ليك شحال خاصك تزيد كل سيمانة.</p>
+                </div>
+
+                <div class="card-actions">
+                    <button class="btn-primary" id="btnAddGoalMoney">+ زيد مبلغ للهدف</button>
+                    <button class="btn-secondary" id="btnEditGoal">تعديل الهدف</button>
+                </div>
+            </section>
+
+            <!-- 4. شاشة الملخص والإعدادات -->
+            <section id="viewSettings" class="view">
+                <div class="hero-card compact">
+                    <p class="muted" id="lblCompare">ملخص الشهر</p>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="muted">المجموع</span>
+                            <strong id="statTotalSpent">0 MAD</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span class="muted">أكبر فئة</span>
+                            <strong id="statTopCat">--</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span class="muted">عدد العمليات</span>
+                            <strong id="statTxCount">0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <label for="inputBudget" id="lblSetBudget">ميزانية الشهر (MAD)</label>
+                    <div class="row-input">
+                        <input type="number" id="inputBudget" placeholder="مثلاً: 1500" min="0">
+                        <button class="btn-primary" id="btnSaveBudget">حفظ</button>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <p class="label-title" id="lblLang">اللغة</p>
+                    <div class="lang-grid">
+                        <button class="lang-btn active" data-lang="ar">العربية</button>
+                        <button class="lang-btn" data-lang="fr">FR</button>
+                        <button class="lang-btn" data-lang="en">EN</button>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <p class="label-title" id="lblData">البيانات والنسخ الاحتياطي</p>
+                    <div class="stack-actions">
+                        <button class="btn-secondary" id="btnExportJson">تصدير JSON</button>
+                        <button class="btn-secondary" id="btnResetData">تصفير جميع البيانات</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- زر الإضافة العائم -->
+        <button class="fab-add" id="fabAdd" title="إضافة مصروف">+</button>
+
+        <!-- شريط التنقل السفلي -->
+        <nav class="bottom-nav">
+            <button class="nav-btn active" data-target="viewHome">
+                <span>🏠</span>
+                <small>الرئيسية</small>
+            </button>
+            <button class="nav-btn" data-target="viewSubs">
+                <span>💳</span>
+                <small>الاشتراكات</small>
+            </button>
+            <button class="nav-btn" data-target="viewGoal">
+                <span>🎯</span>
+                <small>الهدف</small>
+            </button>
+            <button class="nav-btn" data-target="viewSettings">
+                <span>⚙️</span>
+                <small>الإعدادات</small>
+            </button>
+        </nav>
+    </div>
+
+    <!-- نافذة إضافة مصروف -->
+    <div class="modal" id="expenseModal">
+        <div class="modal-card">
+            <h3 id="expenseModalTitle">إضافة مصروف</h3>
+            <input type="number" id="expAmount" placeholder="المبلغ (MAD)" inputmode="decimal" min="1">
+            <select id="expCategory">
+                <option value="transport">🚌 طوبيس / طرام</option>
+                <option value="food">☕ قهوة / ماكلة</option>
+                <option value="internet">📶 إنترنت / شحن</option>
+                <option value="subs">💳 أدوات / اشتراك</option>
+                <option value="other">📌 أخرى</option>
+            </select>
+            <input type="text" id="expNote" placeholder="ملاحظة قصيرة (اختياري)">
+            <div class="modal-actions">
+                <button class="btn-primary" id="btnSaveExpense">حفظ</button>
+                <button class="btn-secondary" data-close="expenseModal">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة اشتراك -->
+    <div class="modal" id="subModal">
+        <div class="modal-card">
+            <h3>إضافة اشتراك</h3>
+            <input type="text" id="subName" placeholder="اسم الاشتراك (مثلاً: Canva, ChatGPT...)">
+            <input type="number" id="subPrice" placeholder="الثمن (MAD)" inputmode="decimal" min="1">
+            <select id="subCycle">
+                <option value="monthly">شهري</option>
+                <option value="yearly">سنوي</option>
+            </select>
+            <input type="date" id="subDate">
+            <div class="modal-actions">
+                <button class="btn-primary" id="btnSaveSub">حفظ</button>
+                <button class="btn-secondary" data-close="subModal">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الهدف -->
+    <div class="modal" id="goalModal">
+        <div class="modal-card">
+            <h3>إعداد الهدف</h3>
+            <input type="text" id="goalNameInput" placeholder="سمية الهدف (مثلاً: ترقية البيسي)">
+            <input type="number" id="goalTargetInput" placeholder="المبلغ المطلوب (MAD)" min="1">
+            <input type="number" id="goalWeeksInput" placeholder="المدة بالأسابيع (مثلاً: 12)" min="1">
+            <div class="modal-actions">
+                <button class="btn-primary" id="btnSaveGoal">حفظ</button>
+                <button class="btn-secondary" data-close="goalModal">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js?v=1"></script>
+</body>
+</html>
